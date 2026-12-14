@@ -441,8 +441,8 @@ def _within(ctx, names, m, where, part_name, part, space, material):
         if (key, ref_m) not in ctx.volume_prims:
             old = ctx.side(ref_m)
             try:
-                space = ctx.frame(ref.get('space', 'root'), f'parts.{key}.space')
-                built = _prims(ctx, key, ref, space, ref_m, plist, f'{where}.within[{key}].prims')
+                ref_space = ctx.frame(ref.get('space', 'root'), f'parts.{key}.space')
+                built = _prims(ctx, key, ref, ref_space, ref_m, plist, f'{where}.within[{key}].prims')
             finally:
                 ctx.env['sx'] = old
             ctx.volume_prims[(key, ref_m)] = [p for p in built if not isinstance(p, tuple)]
