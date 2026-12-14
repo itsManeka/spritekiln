@@ -328,6 +328,26 @@ def test_within_inline_prim_uses_the_space_of_its_own_part(tmp_path):
     assert got[in_hips].any() and not got[~in_hips].any()
 
 
+@pytest.mark.parametrize('within', [f'[far, {BOX}]', f'[{BOX}, far]'], ids=['after the part', 'before the part'])
+def test_within_inline_prim_keeps_its_space_next_to_a_part_of_another_space(tmp_path, within):
+    # `far` hangs from the root and touches nothing here: the box alone decides, in the hips space of the column
+    far = '  far:\n    material: red\n    when: false\n    prims: [{sphere: {c: [0, 9, 0], r: 0.1}}]\n'
+    P, q, layers = _column_layers(_layers_spec(tmp_path, [f'[{BOX}]', within], band=far))
+    alone, mixed = layers[0].mask(P, q), layers[1].mask(P, q)
+    assert alone.any()
+    assert np.array_equal(mixed, alone)
+
+
+def test_within_inline_prim_under_a_pixel_is_noted_at_its_item(tmp_path):
+    from spritekiln.rig import build
+
+    slab = '{extrude: {profile: {rect: [0.8, 0.8]}, depth: 0.01}}'
+    spec = _within_spec(tmp_path, 'checker: {size: 0.1}', f'[{BOX}, {slab}]')
+    notes = []
+    build(spec, rest_env(spec, 0.0), notes)
+    assert any('parts.column.paint[0].within[1]' in n and 'depth 0.010' in n for n in notes), notes
+
+
 def _errors(tmp_path, within, pattern='checker: {size: 0.1}'):
     return S.check(_within_spec(tmp_path, pattern, within))[0]
 
